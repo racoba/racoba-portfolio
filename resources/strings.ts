@@ -119,9 +119,9 @@ const englishStrings = {
     about: {
       aboutMe: [
         "Software Engineer with a degree in Computer Engineering from SENAI CIMATEC and experience in full-stack development, working primarily with React, Next.js, TypeScript, and Node.js.",
-        "At CIMATEC Jr., I held roles from Front-End Developer to Technical Director, leading development teams and managing client projects. During my internship at FIEB, I worked on systems integration and IT innovation.",
+        "At CIMATEC Jr., I worked as a Front-End Developer and Coordinator, leading development teams and managing client projects. During my internship at FIEB, I worked on systems integration and IT innovation.",
         "I am currently a Full Stack Developer at Fetchly Labs, where I develop scalable, high-performance applications and take part in architectural decisions.",
-        "I continue my professional development through studies in machine learning, front-end architecture, and new frameworks.",
+        "I also implement automations and AI agents, supported by my postgraduate specialization in Applied Artificial Intelligence Engineering.",
       ],
     },
     portfolio: {
@@ -394,9 +394,9 @@ const portugueseStrings = {
     about: {
       aboutMe: [
         "Engenheiro de software formado em Engenharia da Computação pelo SENAI CIMATEC, com experiência em desenvolvimento full stack, principalmente com React, Next.js, TypeScript e Node.js.",
-        "Na CIMATEC Jr., atuei de Desenvolvedor Front-End a Diretor Técnico, liderando equipes de desenvolvimento e gerenciando projetos com clientes. No estágio na FIEB, trabalhei com integração de sistemas e inovação em TI.",
+        "Na CIMATEC Jr., atuei como Desenvolvedor Front-End e Coordenador, liderando equipes de desenvolvimento e gerenciando projetos com clientes. No estágio na FIEB, trabalhei com integração de sistemas e inovação em TI.",
         "Atualmente, sou Desenvolvedor Full Stack na Fetchly Labs, onde desenvolvo aplicações escaláveis e de alto desempenho e participo de decisões de arquitetura.",
-        "Mantenho atualização profissional contínua por meio de estudos em machine learning, arquitetura front-end e novos frameworks.",
+        "Atuo também na implementação de automações e agentes de IA, com base na especialização em Engenharia de Inteligência Artificial Aplicada.",
       ],
     },
     portfolio: {
