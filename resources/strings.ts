@@ -118,10 +118,10 @@ const englishStrings = {
     },
     about: {
       aboutMe: [
-        "I'm a passionate and results-driven Software Engineer graduated in Computer Engineering at SENAI CIMATEC. I have solid experience in full-stack development, working primarily with technologies such as React, Next.js, TypeScript, and Node.js.",
-        "Throughout my journey, I've taken on roles ranging from Front-End Developer to Technical Director at CIMATEC Jr., where I led development teams and managed real-world projects with clients. I also gained industry experience during my internship at FIEB, focusing on systems integration and IT innovation.",
-        "Currently, I work at Fetchly Labs, where I build scalable, high-performance applications and contribute to architectural decisions.",
-        "I'm constantly learning, whether through courses on machine learning, exploring advanced front-end architectures, or diving into new frameworks. I'm driven by challenges, teamwork, and the opportunity to create impactful tech solutions.",
+        "Software Engineer with a degree in Computer Engineering from SENAI CIMATEC and experience in full-stack development, working primarily with React, Next.js, TypeScript, and Node.js.",
+        "At CIMATEC Jr., I held roles from Front-End Developer to Technical Director, leading development teams and managing client projects. During my internship at FIEB, I worked on systems integration and IT innovation.",
+        "I am currently a Full Stack Developer at Fetchly Labs, where I develop scalable, high-performance applications and take part in architectural decisions.",
+        "I continue my professional development through studies in machine learning, front-end architecture, and new frameworks.",
       ],
     },
     portfolio: {
@@ -393,10 +393,10 @@ const portugueseStrings = {
     },
     about: {
       aboutMe: [
-        "Sou um engenheiro de software apaixonado e orientado a resultados, formado em Engenharia da Computação pelo SENAI CIMATEC. Tenho sólida experiência em desenvolvimento full-stack, trabalhando principalmente com tecnologias como React, Next.js, TypeScript e Node.js.",
-        "Durante minha jornada, assumi papéis desde Desenvolvedor Front-End até Diretor Técnico na CIMATEC Jr., onde liderei equipes de desenvolvimento e gerenciei projetos reais com clientes. Também adquiri experiência na indústria durante meu estágio na FIEB, com foco em integração de sistemas e inovação em TI.",
-        "Atualmente, trabalho na Fetchly Labs, onde construo aplicações escaláveis e de alto desempenho, além de contribuir para decisões arquiteturais.",
-        "Estou em constante aprendizado, seja por meio de cursos sobre machine learning, explorando arquiteturas front-end avançadas ou mergulhando em novos frameworks. Sou movido por desafios, trabalho em equipe e pela oportunidade de criar soluções tecnológicas impactantes.",
+        "Engenheiro de software formado em Engenharia da Computação pelo SENAI CIMATEC, com experiência em desenvolvimento full stack, principalmente com React, Next.js, TypeScript e Node.js.",
+        "Na CIMATEC Jr., atuei de Desenvolvedor Front-End a Diretor Técnico, liderando equipes de desenvolvimento e gerenciando projetos com clientes. No estágio na FIEB, trabalhei com integração de sistemas e inovação em TI.",
+        "Atualmente, sou Desenvolvedor Full Stack na Fetchly Labs, onde desenvolvo aplicações escaláveis e de alto desempenho e participo de decisões de arquitetura.",
+        "Mantenho atualização profissional contínua por meio de estudos em machine learning, arquitetura front-end e novos frameworks.",
       ],
     },
     portfolio: {
