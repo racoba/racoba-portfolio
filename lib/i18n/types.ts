@@ -30,11 +30,17 @@ export type Messages = {
     badgePrimary: string;
     badgeSecondary: string;
   };
+  about: {
+    sectionTitle: string;
+    skillsTitle: string;
+    paragraphs: string[];
+  };
   resume: {
     sectionTitle: string;
     entries: {
       icon: "grad" | "brief";
       title: string;
+      year: number;
       body: { text: string; underline?: boolean }[];
     }[];
   };
@@ -66,8 +72,16 @@ export type Messages = {
     aiAgentsTitle: string;
     aiAgentsDesc: string;
   };
+  ui: {
+    scrollHint: string;
+    visitProject: string;
+    footer: string;
+    backToTop: string;
+  };
   contact: {
     sectionTitle: string;
+    emailAddress: string;
+    phoneNumber: string;
     github: string;
     linkedIn: string;
     email: string;

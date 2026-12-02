@@ -1,27 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { useMemo, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { EASE_OUT, SectionHeading } from "@/components/motion/primitives";
 import type { PortfolioCategory } from "@/lib/i18n/types";
 
 const FILTER_ORDER: PortfolioCategory[] = ["all", "websites", "apps"];
 
-function ProjectImage({
-  src,
-  alt,
-}: {
-  src: string;
-  alt: string;
-}) {
+function ProjectImage({ src, alt }: { src: string; alt: string }) {
+  const cls =
+    "object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]";
+
   if (src.endsWith(".svg")) {
     return (
-      <img
-        src={src}
-        alt={alt}
-        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-      />
+      // eslint-disable-next-line @next/next/no-img-element -- SVG served as-is
+      <img src={src} alt={alt} className={`absolute inset-0 h-full w-full ${cls}`} />
     );
   }
 
@@ -30,127 +26,128 @@ function ProjectImage({
       src={src}
       alt={alt}
       fill
-      className="object-cover transition duration-300 group-hover:scale-[1.02]"
-      sizes="(max-width: 640px) 280px, (max-width: 1024px) 320px, 33vw"
+      className={cls}
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
     />
   );
 }
 
 export function PortfolioSection({ id }: { id?: string }) {
   const { t } = useLocale();
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = useState<PortfolioCategory>("all");
+  const [selected, setFilter] = useState<PortfolioCategory>("all");
 
   const filtersInUse = useMemo(() => {
-    const withWorks = new Set(
-      t.portfolio.works.map((w) => w.category),
-    );
-    return FILTER_ORDER.filter(
-      (key) => key === "all" || withWorks.has(key),
-    );
+    const withWorks = new Set(t.portfolio.works.map((w) => w.category));
+    return FILTER_ORDER.filter((key) => key === "all" || withWorks.has(key));
   }, [t.portfolio.works]);
 
-  useEffect(() => {
-    if (!filtersInUse.includes(filter)) {
-      setFilter("all");
-    }
-  }, [filter, filtersInUse]);
+  // Fall back to "all" if the chosen category has no works (e.g. after a locale switch).
+  const filter: PortfolioCategory = filtersInUse.includes(selected) ? selected : "all";
 
-  const filterLabels: Record<PortfolioCategory, string> = {
-    all: t.portfolio.filters.all,
-    websites: t.portfolio.filters.websites,
-    apps: t.portfolio.filters.apps,
-  };
+  const counts = useMemo(() => {
+    const c: Record<PortfolioCategory, number> = { all: t.portfolio.works.length, websites: 0, apps: 0 };
+    t.portfolio.works.forEach((w) => (c[w.category] += 1));
+    return c;
+  }, [t.portfolio.works]);
 
-  const visible = useMemo(() => {
-    const works = t.portfolio.works;
-    if (filter === "all") return works;
-    return works.filter((p) => p.category === filter);
-  }, [filter, t.portfolio.works]);
-
-  function scroll(dir: "left" | "right") {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const delta = Math.max(el.clientWidth * 0.85, 280);
-    el.scrollBy({ left: dir === "left" ? -delta : delta, behavior: "smooth" });
-  }
+  const visible = useMemo(
+    () => (filter === "all" ? t.portfolio.works : t.portfolio.works.filter((p) => p.category === filter)),
+    [filter, t.portfolio.works],
+  );
 
   return (
-    <section id={id} className="relative px-6 py-20 md:px-8">
-      <h2 className="text-center text-3xl font-bold md:text-4xl">
-        {t.portfolio.sectionTitle}
-      </h2>
+    <section id={id} className="relative px-6 py-28 md:px-8 md:py-36">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <SectionHeading index="02" title={t.portfolio.sectionTitle} />
 
-      <nav
-        className="mx-auto mt-10 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 px-2 text-sm text-zinc-500 sm:gap-x-6 sm:gap-y-3"
-        aria-label={t.portfolio.filterLabel}
-      >
-        {filtersInUse.map((key) => {
-          const active = filter === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setFilter(key)}
-              className={`relative pb-2 transition-colors ${
-                active ? "font-medium text-white" : "hover:text-zinc-300"
-              }`}
-            >
-              {filterLabels[key]}
-              {active ? (
-                <span className="absolute bottom-0 left-0 right-0 mx-auto h-0.5 w-8 rounded-full bg-white" />
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="relative mx-auto mt-14 max-w-6xl">
-        <button
-          type="button"
-          onClick={() => scroll("left")}
-          aria-label={t.portfolio.prevProjects}
-          className="absolute left-0 top-1/2 z-20 flex -translate-x-1 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#141416]/90 p-2.5 text-white shadow-lg backdrop-blur-md transition hover:bg-[#1c1c20] sm:-translate-x-3 sm:p-3 md:-translate-x-4"
-        >
-          <ChevronLeft className="h-7 w-7" strokeWidth={1.25} />
-        </button>
-        <button
-          type="button"
-          onClick={() => scroll("right")}
-          aria-label={t.portfolio.nextProjects}
-          className="absolute right-0 top-1/2 z-20 flex translate-x-1 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#141416]/90 p-2.5 text-white shadow-lg backdrop-blur-md transition hover:bg-[#1c1c20] sm:translate-x-3 sm:p-3 md:translate-x-4"
-        >
-          <ChevronRight className="h-7 w-7" strokeWidth={1.25} />
-        </button>
-
-        <div
-          ref={scrollerRef}
-          className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] md:-mx-2 [&::-webkit-scrollbar]:hidden"
-        >
-          {visible.map((project) => (
-            <article
-              key={project.id}
-              className="min-w-[min(100%,280px)] shrink-0 snap-start sm:min-w-[320px] lg:min-w-[calc(33.333%-16px)]"
-            >
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
-              >
-                <div className="overflow-hidden rounded-[22px] border border-white/[0.07] bg-zinc-900/40 shadow-[0_24px_80px_-40px_rgba(0,0,0,0.9)] transition group-hover:border-white/15">
-                  <div className="relative aspect-[4/3]">
-                    <ProjectImage src={project.image} alt={project.description} />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-90" />
-                    <p className="absolute bottom-4 left-4 text-sm font-medium text-white drop-shadow">
-                      {project.name}
-                    </p>
-                  </div>
-                </div>
-              </a>
-            </article>
-          ))}
+          <nav
+            className="mb-14 flex w-fit items-center gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1 md:mb-20"
+            aria-label={t.portfolio.filterLabel}
+          >
+            {filtersInUse.map((key) => {
+              const active = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setFilter(key)}
+                  aria-pressed={active}
+                  className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+                    active ? "text-black" : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="portfolio-filter"
+                      className="absolute inset-0 rounded-full bg-accent"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative flex items-center gap-2">
+                    {t.portfolio.filters[key]}
+                    <span className={`font-mono text-[10px] ${active ? "text-black/60" : "text-zinc-400"}`}>
+                      {counts[key]}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
+
+        <LayoutGroup>
+          <motion.ul layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {visible.map((project, i) => (
+                <motion.li
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, y: 40, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
+                  transition={{ duration: 0.7, ease: EASE_OUT, delay: (i % 3) * 0.08 }}
+                  className={i === 0 && filter === "all" ? "sm:col-span-2" : ""}
+                >
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group relative block h-full overflow-hidden rounded-3xl border border-white/[0.14] bg-surface transition-colors duration-500 hover:border-white/20"
+                  >
+                    <div
+                      className={`relative overflow-hidden ${
+                        i === 0 && filter === "all" ? "aspect-[16/9]" : "aspect-[4/3]"
+                      }`}
+                    >
+                      <ProjectImage src={project.image} alt={project.description} />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
+                      <span className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-accent text-black opacity-0 transition-all duration-500 group-hover:rotate-45 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <ArrowUpRight className="h-5 w-5" />
+                        <span className="sr-only">{t.ui.visitProject}</span>
+                      </span>
+
+                      <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/40 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-zinc-300">
+                        {t.portfolio.filters[project.category]}
+                      </span>
+
+                      <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
+                        <h3 className="font-display text-xl font-semibold tracking-tight text-white md:text-2xl">
+                          {project.name}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 max-h-0 overflow-hidden text-sm leading-relaxed text-zinc-300 opacity-0 transition-all duration-500 group-hover:max-h-16 group-hover:opacity-100 group-focus-visible:max-h-16 group-focus-visible:opacity-100 max-md:max-h-16 max-md:opacity-100">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+                  </a>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </motion.ul>
+        </LayoutGroup>
       </div>
     </section>
   );

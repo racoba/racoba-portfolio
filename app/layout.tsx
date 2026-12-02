@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { LocaleProvider } from "@/components/locale-provider";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${display.variable} ${mono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -33,10 +44,12 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="min-h-full bg-[#0a0a0a] text-white"
+        className="min-h-full bg-background text-foreground"
         suppressHydrationWarning
       >
-        <LocaleProvider>{children}</LocaleProvider>
+        <MotionProvider>
+          <LocaleProvider>{children}</LocaleProvider>
+        </MotionProvider>
       </body>
     </html>
   );

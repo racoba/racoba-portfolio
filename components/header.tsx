@@ -1,21 +1,96 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { EASE_OUT } from "@/components/motion/primitives";
+
+const SECTION_IDS = ["home", "about", "portfolio", "resume", "services", "contact"] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+
+function useActiveSection(): SectionId {
+  const [active, setActive] = useState<SectionId>("home");
+
+  useEffect(() => {
+    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id as SectionId);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return active;
+}
+
+function LocaleSwitch({ large = false, tabIndex }: { large?: boolean; tabIndex?: number }) {
+  const { locale, setLocale } = useLocale();
+  return (
+    <div
+      className={`relative flex items-center rounded-full border border-white/15 p-1 font-mono ${
+        large ? "text-sm" : "text-[11px]"
+      }`}
+    >
+      {(["pt", "en"] as const).map((code) => {
+        const isActive = locale === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            tabIndex={tabIndex}
+            onClick={() => setLocale(code)}
+            aria-pressed={isActive}
+            className={`relative rounded-full uppercase transition-colors ${
+              large ? "px-4 py-2" : "px-2.5 py-1"
+            } ${isActive ? "text-black" : "text-zinc-300 hover:text-white"}`}
+          >
+            {isActive && (
+              <motion.span
+                layoutId={large ? "locale-pill-mobile" : "locale-pill"}
+                className="absolute inset-0 rounded-full bg-accent"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <span className="relative">{code}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Header() {
-  const { locale, setLocale, t } = useLocale();
+  const { locale, t } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection();
 
-  const links = [
-    { label: t.nav.home, href: "#home" },
-    { label: t.nav.about, href: "#about" },
-    { label: t.nav.resume, href: "#resume" },
-    { label: t.nav.portfolio, href: "#portfolio" },
-    { label: t.nav.services, href: "#services" },
-    { label: t.nav.contact, href: "#contact" },
-  ];
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 24));
+
+  const labels: Record<SectionId, string> = {
+    home: t.nav.home,
+    about: t.nav.about,
+    portfolio: t.nav.portfolio,
+    resume: t.nav.resume,
+    services: t.nav.services,
+    contact: t.nav.contact,
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -30,29 +105,76 @@ export function Header() {
     };
   }, [mobileOpen]);
 
-  const navAria =
-    locale === "pt" ? "Navegação principal" : "Main navigation";
+  const navAria = locale === "pt" ? "Navegação principal" : "Main navigation";
   const openMenuLabel = locale === "pt" ? "Abrir menu" : "Open menu";
   const closeMenuLabel = locale === "pt" ? "Fechar menu" : "Close menu";
   const langLabel = locale === "pt" ? "Idioma" : "Language";
 
   return (
-    <header className="sticky top-0 z-50">
-      {/* Blur only on the bar — backdrop-filter on an ancestor breaks position:fixed for the drawer */}
-      <div className="ios-no-backdrop border-b border-white/[0.06] bg-[#0a0a0a]/90 backdrop-blur-xl">
-      <div className="mx-auto max-w-6xl px-6 md:px-8">
-        {/* Mobile */}
-        <div className="flex items-center justify-between gap-3 py-4 md:hidden">
+    <>
+      {/* Reading progress */}
+      <motion.div
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-accent"
+        style={{ scaleX: progress }}
+      />
+
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
+        className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-6"
+      >
+        <div
+          className={`ios-no-backdrop mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border px-4 py-2.5 transition-[background-color,border-color,box-shadow] duration-500 md:px-5 ${
+            scrolled
+              ? "border-white/15 bg-[#0c0c0f]/75 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              : "border-transparent bg-transparent"
+          }`}
+        >
           <a
             href="#home"
-            className="min-w-0 flex-1 text-base font-semibold leading-snug tracking-tight text-white"
+            className="group flex items-center gap-2.5 font-display text-base font-semibold tracking-tight"
           >
-            {t.brand}
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-accent font-mono text-xs font-bold text-black transition-transform duration-500 group-hover:rotate-[360deg]">
+              BR
+            </span>
+            <span className="hidden sm:inline">{t.brand}</span>
           </a>
+
+          <nav className="hidden items-center md:flex" aria-label={navAria}>
+            {SECTION_IDS.map((id) => {
+              const isActive = active === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors lg:px-4 ${
+                    isActive ? "text-white" : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-white/[0.08]"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative">{labels[id]}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="hidden md:block">
+            <LocaleSwitch />
+          </div>
+
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="shrink-0 rounded-lg p-2 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+            className="rounded-full p-2 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white md:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-drawer"
             aria-label={openMenuLabel}
@@ -60,160 +182,69 @@ export function Header() {
             <Menu className="h-6 w-6" strokeWidth={1.5} aria-hidden />
           </button>
         </div>
+      </motion.header>
 
-        {/* Desktop */}
-        <div className="hidden grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-5 md:grid md:gap-4">
-          <a
-            href="#home"
-            className="justify-self-start text-lg font-semibold tracking-tight text-white"
-          >
-            {t.brand}
-          </a>
-
-          <nav
-            className="justify-self-center flex gap-x-7 text-sm text-zinc-400"
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
             aria-label={navAria}
+            className="fixed inset-0 z-[100] flex flex-col bg-[#08080a] px-6 pb-8 pt-5 md:hidden"
+            initial={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 40px) 40px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 40px) 40px)" }}
+            transition={{ duration: 0.6, ease: EASE_OUT }}
           >
-            {links.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap transition-colors hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="justify-self-end flex items-center gap-1.5 text-sm font-medium tabular-nums">
-            <button
-              type="button"
-              onClick={() => setLocale("pt")}
-              className={`rounded px-1.5 py-1 transition-colors ${
-                locale === "pt"
-                  ? "text-white"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
-              aria-pressed={locale === "pt"}
-            >
-              PT
-            </button>
-            <span className="text-zinc-600" aria-hidden>
-              |
-            </span>
-            <button
-              type="button"
-              onClick={() => setLocale("en")}
-              className={`rounded px-1.5 py-1 transition-colors ${
-                locale === "en"
-                  ? "text-white"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
-              aria-pressed={locale === "en"}
-            >
-              EN
-            </button>
-          </div>
-        </div>
-      </div>
-      </div>
-
-      {/* Mobile drawer — sibling of blurred bar so fixed inset-0 covers the viewport */}
-      <div
-        id="mobile-drawer"
-        className={`fixed inset-0 z-[100] md:hidden ${
-          mobileOpen ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-        aria-hidden={!mobileOpen}
-      >
-        <div
-          role="button"
-          tabIndex={-1}
-          className={`absolute inset-0 bg-black/75 transition-opacity duration-300 ${
-            mobileOpen ? "opacity-100" : "opacity-0"
-          }`}
-          aria-hidden={!mobileOpen}
-          aria-label={closeMenuLabel}
-          onClick={() => setMobileOpen(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setMobileOpen(false);
-            }
-          }}
-        />
-
-        <aside
-          className={`absolute top-0 right-0 flex h-full w-[min(88vw,300px)] flex-col border-l border-white/[0.08] bg-[#101012] shadow-[20px_0_80px_-20px_rgba(0,0,0,0.9)] transition-transform duration-300 ease-out ${
-            mobileOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-            <span className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
-              Menu
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label={closeMenuLabel}
-            >
-              <X className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-            </button>
-          </div>
-
-          <nav
-            className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4"
-            aria-label={navAria}
-          >
-            {links.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                tabIndex={mobileOpen ? 0 : -1}
-                className="rounded-xl px-4 py-3.5 text-base text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs uppercase tracking-[0.25em] text-zinc-400">
+                Menu
+              </span>
+              <button
+                type="button"
                 onClick={() => setMobileOpen(false)}
+                className="rounded-full p-2 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label={closeMenuLabel}
               >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="border-t border-white/[0.08] px-5 py-5">
-            <p className="mb-3 text-xs font-medium uppercase tracking-wider text-zinc-500">
-              {langLabel}
-            </p>
-            <div className="flex items-center gap-2 text-base font-medium tabular-nums">
-              <button
-                type="button"
-                tabIndex={mobileOpen ? 0 : -1}
-                onClick={() => setLocale("pt")}
-                className={`rounded-lg px-4 py-2 transition-colors ${
-                  locale === "pt"
-                    ? "bg-white/15 text-white"
-                    : "text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                }`}
-                aria-pressed={locale === "pt"}
-              >
-                PT
-              </button>
-              <button
-                type="button"
-                tabIndex={mobileOpen ? 0 : -1}
-                onClick={() => setLocale("en")}
-                className={`rounded-lg px-4 py-2 transition-colors ${
-                  locale === "en"
-                    ? "bg-white/15 text-white"
-                    : "text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                }`}
-                aria-pressed={locale === "en"}
-              >
-                EN
+                <X className="h-6 w-6" strokeWidth={1.5} aria-hidden />
               </button>
             </div>
-          </div>
-        </aside>
-      </div>
-    </header>
+
+            <nav className="mt-10 flex flex-1 flex-col gap-1">
+              {SECTION_IDS.map((id, i) => (
+                <motion.a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={() => setMobileOpen(false)}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.15 + i * 0.05 }}
+                  className={`flex items-baseline gap-4 py-2 font-display text-4xl font-semibold tracking-tight ${
+                    active === id ? "text-accent" : "text-white"
+                  }`}
+                >
+                  <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                  {labels[id]}
+                </motion.a>
+              ))}
+            </nav>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="border-t border-white/15 pt-6"
+            >
+              <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-zinc-400">
+                {langLabel}
+              </p>
+              <LocaleSwitch large />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

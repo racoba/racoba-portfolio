@@ -35,7 +35,8 @@ export function buildMessages(locale: Locale): Messages {
 
   const entries = s.components.timeline.steps.map((step) => ({
     icon: mapTimelineIcon(step.icon),
-    title: `${step.title} · ${step.year}`,
+    title: step.title,
+    year: step.year,
     body: [{ text: step.description }] as {
       text: string;
       underline?: boolean;
@@ -68,10 +69,16 @@ export function buildMessages(locale: Locale): Messages {
       badgePrimary: s.landing.hero.badgePrimary,
       badgeSecondary: s.landing.hero.badgeSecondary,
     },
+    about: {
+      sectionTitle: s.landing.about.sectionTitle,
+      skillsTitle: s.landing.about.skillsTitle,
+      paragraphs: s.pages.about.aboutMe,
+    },
     resume: {
       sectionTitle: s.landing.resume.sectionTitle,
       entries,
     },
+    ui: s.landing.ui,
     portfolio: {
       sectionTitle: s.pages.portfolio.myWorks,
       filterLabel: s.landing.portfolio.filterAria,
@@ -91,6 +98,8 @@ export function buildMessages(locale: Locale): Messages {
     },
     contact: {
       sectionTitle: s.landing.contact.sectionTitle,
+      emailAddress: contact.email,
+      phoneNumber: contact.phone,
       github: s.landing.contact.github,
       linkedIn: s.landing.contact.linkedIn,
       email: s.landing.contact.email,

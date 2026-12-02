@@ -36,6 +36,16 @@ const englishStrings = {
     resume: {
       sectionTitle: "Resume",
     },
+    about: {
+      sectionTitle: "About me",
+      skillsTitle: "Stack",
+    },
+    ui: {
+      scrollHint: "Scroll",
+      visitProject: "Visit project",
+      footer: "Designed & built by Bruno Racobaldo",
+      backToTop: "Back to top",
+    },
     hero: {
       name: "Bruno Racobaldo",
       role: "Full Stack Developer",
@@ -300,6 +310,16 @@ const portugueseStrings = {
     },
     resume: {
       sectionTitle: "Currículo",
+    },
+    about: {
+      sectionTitle: "Sobre mim",
+      skillsTitle: "Stack",
+    },
+    ui: {
+      scrollHint: "Role",
+      visitProject: "Ver projeto",
+      footer: "Design e desenvolvimento por Bruno Racobaldo",
+      backToTop: "Voltar ao topo",
     },
     hero: {
       name: "Bruno Racobaldo",

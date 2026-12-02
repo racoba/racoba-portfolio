@@ -1,17 +1,53 @@
+"use client";
+
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useSyncExternalStore } from "react";
+
+const GLOW_QUERY = "(pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+function subscribeGlow(cb: () => void) {
+  const mq = window.matchMedia(GLOW_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+/** Cursor-following glow — only on devices with a real mouse. */
+function CursorGlow() {
+  const enabled = useSyncExternalStore(
+    subscribeGlow,
+    () => window.matchMedia(GLOW_QUERY).matches,
+    () => false,
+  );
+  const x = useSpring(useMotionValue(-500), { stiffness: 120, damping: 25 });
+  const y = useSpring(useMotionValue(-500), { stiffness: 120, damping: 25 });
+  const background = useMotionTemplate`radial-gradient(520px circle at ${x}px ${y}px, rgb(var(--accent-rgb) / 0.07), transparent 70%)`;
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onMove = (e: PointerEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [enabled, x, y]);
+
+  if (!enabled) return null;
+  return <motion.div className="absolute inset-0" style={{ background }} />;
+}
+
 export function SiteBackground() {
   return (
     <div
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      <div className="site-bg-blob absolute -right-32 top-0 h-[520px] w-[520px] rounded-full bg-violet-600/22 blur-[120px]" />
-      <div className="site-bg-blob absolute -left-40 bottom-32 h-[480px] w-[480px] rounded-full bg-blue-600/18 blur-[110px]" />
-      <div className="site-bg-blob absolute left-1/2 top-[55%] h-[560px] w-[560px] -translate-x-1/2 rounded-full bg-white/[0.035] blur-[130px]" />
-      {/* Extra blobs are desktop-only — Safari mobile chokes on all seven at once */}
-      <div className="site-bg-blob absolute left-[-10%] top-[85vh] hidden h-[380px] w-[380px] rounded-full bg-rose-600/12 blur-[100px] md:block" />
-      <div className="site-bg-blob absolute right-[-5%] top-[130vh] hidden h-[420px] w-[420px] rounded-full bg-emerald-500/12 blur-[105px] md:block" />
-      <div className="site-bg-blob absolute right-0 top-[210vh] hidden h-[380px] w-[380px] rounded-full bg-teal-400/10 blur-[95px] md:block" />
-      <div className="site-bg-blob absolute -left-24 bottom-[10vh] hidden h-[400px] w-[400px] rounded-full bg-amber-500/10 blur-[95px] md:block" />
+      <div className="bg-grid absolute inset-0" />
+      <div className="site-bg-blob animate-drift-a absolute -right-40 -top-24 h-[560px] w-[560px] rounded-full bg-violet-700/15 blur-[130px]" />
+      <div className="site-bg-blob animate-drift-b absolute -left-48 top-[45vh] h-[520px] w-[520px] rounded-full bg-accent/[0.07] blur-[120px]" />
+      <div className="site-bg-blob animate-drift-a absolute bottom-[-20vh] right-[10%] hidden h-[480px] w-[480px] rounded-full bg-sky-600/12 blur-[120px] md:block" />
+      <CursorGlow />
+      <div className="bg-noise ios-no-blend absolute inset-0" />
     </div>
   );
 }

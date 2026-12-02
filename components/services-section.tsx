@@ -1,80 +1,88 @@
 "use client";
 
-import { Bot, BrainCircuit, Monitor, PenLine } from "lucide-react";
+import { Bot, BrainCircuit, Gauge, type LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 import { useLocale } from "@/components/locale-provider";
+import { EASE_OUT, SectionHeading } from "@/components/motion/primitives";
 
-function SpeedIcon() {
+const servicesMeta: { key: "speed" | "fullStack" | "aiAgents"; Icon: LucideIcon }[] = [
+  { key: "speed", Icon: Gauge },
+  { key: "fullStack", Icon: BrainCircuit },
+  { key: "aiAgents", Icon: Bot },
+];
+
+/** Card with a soft spotlight that follows the cursor (CSS vars, no re-render). */
+function SpotlightCard({
+  index,
+  title,
+  description,
+  Icon,
+}: {
+  index: number;
+  title: string;
+  description: string;
+  Icon: LucideIcon;
+}) {
+  function onMove(e: React.PointerEvent<HTMLElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }
+
   return (
-    <div className="relative flex h-14 w-14 items-center justify-center">
-      <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-amber-400/55 to-orange-500/25 blur-xl" />
-      <Monitor className="relative z-[1] h-9 w-9 text-white" strokeWidth={1.15} />
-      <PenLine className="absolute bottom-2 right-2 z-[2] h-5 w-5 text-white/95" strokeWidth={1.35} />
-    </div>
+    <motion.article
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.8, ease: EASE_OUT, delay: index * 0.12 }}
+      whileHover={{ y: -6 }}
+      onPointerMove={onMove}
+      className="group relative overflow-hidden rounded-3xl border border-white/[0.14] bg-surface p-8 md:p-10"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        style={{
+          background:
+            "radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent-rgb) / 0.12), transparent 60%)",
+        }}
+      />
+
+      <div className="relative flex items-start justify-between">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/[0.04] text-accent transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
+          <Icon className="h-7 w-7" strokeWidth={1.4} />
+        </span>
+        <span className="font-mono text-xs text-zinc-400">0{index + 1}</span>
+      </div>
+
+      <h3 className="relative mt-12 font-display text-2xl font-semibold tracking-tight text-white">
+        {title}
+      </h3>
+      <p className="relative mt-4 text-sm leading-relaxed text-zinc-300 md:text-[15px]">
+        {description}
+      </p>
+    </motion.article>
   );
 }
-
-const servicesMeta = [
-  {
-    key: "speed" as const,
-    glow: "from-amber-400/70 to-orange-500/40",
-    icon: <SpeedIcon />,
-  },
-  {
-    key: "fullStack" as const,
-    glow: "from-lime-400/70 to-emerald-600/35",
-    icon: (
-      <BrainCircuit className="relative z-[1] h-10 w-10 text-white" strokeWidth={1.2} />
-    ),
-  },
-  {
-    key: "aiAgents" as const,
-    glow: "from-violet-400/65 to-indigo-600/40",
-    icon: <Bot className="relative z-[1] h-10 w-10 text-white" strokeWidth={1.2} />,
-  },
-];
 
 export function ServicesSection({ id }: { id?: string }) {
   const { t } = useLocale();
 
   const copy = {
     speed: { title: t.services.speedTitle, description: t.services.speedDesc },
-    fullStack: {
-      title: t.services.fullStackTitle,
-      description: t.services.fullStackDesc,
-    },
-    aiAgents: {
-      title: t.services.aiAgentsTitle,
-      description: t.services.aiAgentsDesc,
-    },
+    fullStack: { title: t.services.fullStackTitle, description: t.services.fullStackDesc },
+    aiAgents: { title: t.services.aiAgentsTitle, description: t.services.aiAgentsDesc },
   };
 
   return (
-    <section id={id} className="relative px-6 py-20 md:px-8">
-      <h2 className="text-center text-3xl font-bold md:text-4xl">
-        {t.services.sectionTitle}
-      </h2>
-
-      <div className="mx-auto mt-14 grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {servicesMeta.map((service) => {
-          const text = copy[service.key];
-          return (
-            <article
-              key={service.key}
-              className="flex flex-col items-center rounded-3xl border border-white/[0.09] bg-[#111114]/80 px-7 py-10 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md"
-            >
-              <div className="relative mb-8 flex h-24 w-24 items-center justify-center">
-                <div
-                  className={`pointer-events-none absolute inset-2 rounded-full bg-gradient-to-br ${service.glow} blur-2xl`}
-                />
-                {service.icon}
-              </div>
-              <h3 className="text-lg font-semibold text-white">{text.title}</h3>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-                {text.description}
-              </p>
-            </article>
-          );
-        })}
+    <section id={id} className="relative px-6 py-28 md:px-8 md:py-36">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading index="04" title={t.services.sectionTitle} />
+        <div className="grid gap-5 md:grid-cols-3">
+          {servicesMeta.map(({ key, Icon }, i) => (
+            <SpotlightCard key={key} index={i} Icon={Icon} {...copy[key]} />
+          ))}
+        </div>
       </div>
     </section>
   );
